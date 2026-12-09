@@ -2,14 +2,16 @@ import 'dotenv/config';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { GoogleGenAI } from '@google/genai';
+import { registerVideoRoutes } from './video.js';
 
 const app = express();
+app.set('trust proxy', 1); // Render'ın proxy'si arkasında gerçek kullanıcı IP'sini kullan
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }); // Anahtar .env dosyasından okunur
 const MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash'];
 app.use(express.json({ limit: '10kb' }));
 app.use(express.static('public'));
 // Aynı kişi 15 dakikada en fazla 30 hikâye isteyebilsin (kötüye kullanıma karşı)
-app.use('/api/', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30 }));
+app.use('/api/', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, skip: req => req.method === 'GET' }));
 
 const LANG_NAMES = { tr: 'Türkçe', en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch' };
 
@@ -138,3 +140,4 @@ Ek gerekmiyorsa sadece {hero} yaz. Etiketin arkasına kesme işareti ya da ek ko
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Story Chef çalışıyor: http://localhost:${PORT}`));
+registerVideoRoutes(app, ai);

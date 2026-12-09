@@ -380,6 +380,71 @@ body{transition:background 0.8s ease;}
 @keyframes scPulse{0%,100%{opacity:.6;}50%{opacity:1;}}
 @media (prefers-reduced-motion:reduce){#storyScene{display:none;}}
 #cookLbl{transition:opacity .25s ease;text-align:center;max-width:340px;min-height:3em;}
+/* ── Masal Sineması ── */
+.cin-open-btn{width:100%;max-width:460px;margin-top:8px;}
+#cinPlayer{display:none;position:relative;width:100%;max-width:460px;aspect-ratio:16/10;max-height:42vh;margin:0 auto 12px;border-radius:22px;overflow:hidden;color:#fff;font-family:'Nunito',sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.85);flex-shrink:0;}
+#cinPlayer.open{display:block;animation:cinIn .5s ease;}
+@keyframes cinIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+#cinBack{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(14px) saturate(1.4) brightness(.8);opacity:.6;}
+#cinBack.kbA{animation:kbA 24s ease-in-out forwards;}
+#cinBack.kbB{animation:kbB 24s ease-in-out forwards;}
+@keyframes kbA{from{transform:scale(1)}to{transform:scale(1.15) translate(-3%,-2%)}}
+@keyframes kbB{from{transform:scale(1.15) translate(3%,2%)}to{transform:scale(1)}}
+#cinFx{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1s;}
+#cinFx.visible{opacity:1;}
+#cinFx .sc-decor{transform-origin:center;zoom:.7;}
+.cin-ground{position:absolute;left:-10%;right:-10%;bottom:-38%;height:60%;border-radius:50%;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.28),rgba(255,255,255,0) 70%);}
+.cin-actor{position:absolute;z-index:2;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.4);}
+#cinChar{width:26%;max-width:110px;aspect-ratio:1;left:7%;bottom:12%;animation:cinBob 3s ease-in-out infinite;}
+#cinChar.enter{animation:cinEnter .9s cubic-bezier(.34,1.56,.64,1),cinBob 3s ease-in-out .9s infinite;}
+#cinChar.talk{animation:cinTalk .35s ease-in-out infinite;}
+#cinObj{width:20%;max-width:84px;aspect-ratio:1;right:8%;bottom:16%;opacity:0;transform:scale(.3) rotate(-25deg);transition:opacity .6s,transform .7s cubic-bezier(.34,1.56,.64,1);}
+#cinObj.show{opacity:1;transform:scale(1) rotate(0);}
+#cinObj.glow{box-shadow:0 0 0 4px #FFD36E,0 0 30px 10px rgba(255,211,110,.8);transform:scale(1.18) rotate(8deg);}
+@keyframes cinBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes cinTalk{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-4px) rotate(-4deg)}75%{transform:translateY(-4px) rotate(4deg)}}
+@keyframes cinEnter{from{transform:translateX(-160%) rotate(-30deg)}to{transform:translateX(0) rotate(0)}}
+.cin-bubble{position:absolute;z-index:3;left:calc(7% + 70px);bottom:calc(12% + 80px);padding:6px 12px;border-radius:16px 16px 16px 4px;background:#fff;color:#3D2C2C;font-weight:800;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;transform:scale(.5);transform-origin:bottom left;transition:opacity .25s,transform .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;}
+.cin-bubble.show{opacity:1;transform:scale(1);}
+.cin-pop{position:absolute;z-index:2;font-size:34px;line-height:1;pointer-events:none;animation:cinPop 2.4s ease-out forwards;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));}
+@keyframes cinPop{0%{transform:scale(0) rotate(-20deg);opacity:0}15%{transform:scale(1.35) rotate(8deg);opacity:1}30%{transform:scale(1) rotate(0)}100%{transform:translateY(-60px) scale(.9);opacity:0}}
+#cinBanner{position:absolute;z-index:4;left:6%;right:6%;top:50%;transform:translateY(-50%) scale(.6);padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(255,154,92,.95),rgba(255,107,157,.95));text-align:center;font-family:'Baloo 2',cursive;font-weight:800;font-size:clamp(15px,4vw,20px);line-height:1.25;box-shadow:0 8px 26px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .35s,transform .45s cubic-bezier(.34,1.56,.64,1);}
+#cinBanner small{display:block;font-size:.75em;opacity:.9;margin-bottom:2px;}
+#cinBanner.show{opacity:1;transform:translateY(-50%) scale(1);}
+.cin-wipe{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle,transparent 0%,transparent 40%,rgba(20,10,40,.95) 41%);background-size:300% 300%;background-position:center;opacity:0;}
+.cin-wipe.run{animation:cinWipe .9s ease-in-out;}
+@keyframes cinWipe{0%{opacity:0;background-size:300% 300%}45%{opacity:1;background-size:0% 0%}55%{opacity:1;background-size:0% 0%}100%{opacity:0;background-size:300% 300%}}
+#cinProg{position:absolute;top:10px;left:12px;right:12px;z-index:6;display:flex;gap:4px;}
+#cinProg span{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);transition:background .4s;}
+#cinProg span.cur{background:rgba(255,255,255,.75);}
+#cinProg span.done{background:#fff;}
+#cinTitle{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-family:'Baloo 2',cursive;font-size:clamp(22px,6vw,34px);font-weight:800;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.6);background:rgba(20,10,40,.35);opacity:0;pointer-events:none;transition:opacity .7s;}
+#cinPlayer.intro #cinTitle{opacity:1;}
+#cinPlayer.intro .cin-actor,#cinPlayer.intro .cin-ctrl{opacity:0;}
+.cin-ctrl{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:10px;transition:opacity .4s;}
+.cin-ctrl button{width:38px;height:38px;border:none;border-radius:50%;background:rgba(255,255,255,.9);color:#3D2C2C;font-size:15px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3);}
+#cinPlayer.paused #cinBack,#cinPlayer.paused .cin-actor,#cinPlayer.paused #cinFx *{animation-play-state:paused;}
+#cinEnd{position:absolute;inset:0;z-index:7;display:none;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px;padding:16px;background:rgba(20,10,40,.82);}
+#cinPlayer.ended #cinEnd{display:flex;animation:cinIn .5s ease;}
+#cinEndTxt{width:100%;text-align:center;font-family:'Baloo 2',cursive;font-size:clamp(34px,9vw,52px);font-weight:800;text-shadow:0 4px 18px rgba(0,0,0,.5);}
+#cinEnd button{min-width:140px;padding:9px 16px;border:none;border-radius:24px;font-family:'Baloo 2',cursive;font-size:16px;font-weight:800;cursor:pointer;}
+#cinPlayer.ended .cin-ctrl{opacity:0;pointer-events:none;}
+#cinReplay{background:linear-gradient(135deg,#FF9A5C,#FF6B9D);color:#fff;}
+#cinClose2{background:#fff;color:#3D2C2C;}
+#storyPart1El.cin-mode span{border-radius:5px;padding:0 1px;transition:background .15s,color .15s;cursor:pointer;}
+#storyPart1El.cin-mode span.cur-scene{background:rgba(255,211,110,.22);}
+#storyPart1El.cin-mode span.on{background:#FFD36E;color:#3D2C2C;}
+/* ── Video oluşturma ── */
+.vid-btn{width:100%;max-width:460px;margin-top:8px;}
+.vid-btn:disabled{opacity:.6;cursor:wait;}
+#videoBox{display:none;width:100%;max-width:460px;margin:10px auto 0;padding:14px;border-radius:20px;background:#fff;box-shadow:0 3px 14px var(--shadow);text-align:center;color:var(--text);box-sizing:border-box;}
+#videoBox.show{display:block;}
+.vid-step{font-family:'Baloo 2',cursive;font-weight:800;font-size:17px;color:var(--purple);}
+.vid-bar{height:12px;border-radius:8px;background:#F1E6FF;overflow:hidden;margin:10px 0 6px;}
+.vid-bar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#FF9A5C,#FF6B9D);transition:width .6s ease;}
+.vid-note{font-size:12px;opacity:.7;}
+#videoBox video{width:100%;margin-top:8px;border-radius:14px;background:#000;}
+.vid-dl{display:inline-block;margin-top:10px;padding:10px 22px;border-radius:24px;background:linear-gradient(135deg,#FF9A5C,#FF6B9D);color:#fff;font-family:'Baloo 2',cursive;font-size:16px;font-weight:800;text-decoration:none;}
 </style>
 </head>
 <body>
@@ -479,6 +544,30 @@ body{transition:background 0.8s ease;}
       <div class="story-title" id="storyTitleEl"></div>
     </div>
   </div>
+    <!-- MASAL SİNEMASI -->
+  <div id="cinPlayer">
+    <div id="cinBack"></div>
+    <div id="cinFx"></div>
+    <div class="cin-ground"></div>
+    <img id="cinChar" class="cin-actor" alt="">
+    <img id="cinObj" class="cin-actor" alt="">
+    <div class="cin-bubble" id="cinBubble"></div>
+    <div id="cinPops"></div>
+    <div id="cinBanner"></div>
+    <div class="cin-wipe" id="cinWipe"></div>
+    <div id="cinProg"></div>
+    <div id="cinTitle"></div>
+    <div class="cin-ctrl">
+      <button onclick="cinPrev()" aria-label="Önceki sahne">⏮</button>
+      <button id="cinPlay" onclick="cinToggle()" aria-label="Oynat / Duraklat">⏸</button>
+      <button onclick="cinNext()" aria-label="Sonraki sahne">⏭</button>
+    </div>
+    <div id="cinEnd">
+      <div id="cinEndTxt"></div>
+      <button id="cinReplay" onclick="cinReplay()"></button>
+      <button id="cinClose2" onclick="closeCinema()"></button>
+    </div>
+  </div>
   <div class="scroll-wrap">
     <div class="story-box" id="storyPart1El"></div>
   </div>
@@ -505,6 +594,9 @@ body{transition:background 0.8s ease;}
     <span class="tts-wave-lbl" id="ttsLbl1">Listen</span>
     <span class="tts-wave"><span></span><span></span><span></span><span></span><span></span></span>
   </button>
+  <button class="btn-sec cin-open-btn" id="cinOpenBtn" onclick="openCinema()">🎬 Masal Sineması</button>
+  <button class="btn-sec vid-btn" id="vidBtn" onclick="makeVideo()">🎥 Videomu Oluştur</button>
+  <div id="videoBox"></div>
   <button class="voice-hint" id="voiceHintBtn1" onclick="showVoiceHelp()" style="display:none;"></button>
   <div class="choice-q" id="choiceQEl" style="display:none;"></div>
   <div class="choice-list" id="choiceListEl" style="display:none;"></div>
@@ -2083,7 +2175,458 @@ const PLACE_GRADIENTS = {
   volcano: 'linear-gradient(135deg, #2e0a00 0%, #6b1a00 40%, #cc3300 70%, #ff6600 100%)',
   island: 'linear-gradient(135deg, #003322 0%, #006644 40%, #009966 70%, #00ccaa 100%)',
 };
+// ─────────────────────────────────────────────
+// MASAL SİNEMASI: hikâyeyi sahne sahne canlandırır, metin altta akar
+// ─────────────────────────────────────────────
+const CINEMA_TXT = {
+  tr: {btn:'🎬 Masal Sineması', stop:'⏹ Sinemayı Kapat', end:'Son', replay:'🔁 Tekrar İzle', close:'✕ Kapat', think:'🤔 Sen ne dersin?', sing:'🎵 Hadi birlikte söyle!'},
+  en: {btn:'🎬 Story Cinema', stop:'⏹ Close Cinema', end:'The End', replay:'🔁 Watch Again', close:'✕ Close', think:'🤔 What do you think?', sing:'🎵 Say it together!'},
+  es: {btn:'🎬 Cine de Cuentos', stop:'⏹ Cerrar cine', end:'Fin', replay:'🔁 Ver otra vez', close:'✕ Cerrar', think:'🤔 ¿Tú qué crees?', sing:'🎵 ¡Dilo con nosotros!'},
+  fr: {btn:'🎬 Ciné-conte', stop:'⏹ Fermer le ciné', end:'Fin', replay:'🔁 Revoir', close:'✕ Fermer', think:'🤔 Qu’en penses-tu ?', sing:'🎵 Dis-le avec nous !'},
+  de: {btn:'🎬 Märchenkino', stop:'⏹ Kino schließen', end:'Ende', replay:'🔁 Nochmal ansehen', close:'✕ Schließen', think:'🤔 Was meinst du?', sing:'🎵 Sprich mit!'}
+};
 
+// Okunan kelimeye göre sahnede beliren emojiler (kelimenin başı eşleşirse; Türkçe eklere uyumlu)
+const CIN_WORDS = {
+  tr: {yıldız:'⭐', güneş:'☀️', kartane:'❄️', buz:'🧊', çiçek:'🌸', ağaç:'🌳', kalp:'❤️', kalb:'❤️', sevgi:'💖', kahkaha:'😂', güldü:'😄', gülümse:'😊',
+       kapı:'🚪', kitap:'📚', çikolata:'🍫', pasta:'🎂', kurabiye:'🍪', şeker:'🍬', balık:'🐟', kuş:'🐦', kelebek:'🦋', tavşan:'🐰', baykuş:'🦉',
+       yağmur:'🌧️', gökkuşağı:'🌈', bulut:'☁️', deniz:'🌊', dalga:'🌊', ateş:'🔥', ışık:'✨', parla:'✨', müzik:'🎵', şarkı:'🎶', dans:'💃',
+       uyku:'😴', uyudu:'😴', rüya:'💭', hediye:'🎁', roket:'🚀', gezegen:'🪐', hazine:'💰', taç:'👑', sihir:'🪄', sarıl:'🤗', mutlu:'😊', şaşır:'😲'},
+  en: {star:'⭐', sun:'☀️', snow:'❄️', ice:'🧊', flower:'🌸', tree:'🌳', heart:'❤️', love:'💖', laugh:'😂', smile:'😊', door:'🚪', book:'📚',
+       chocolate:'🍫', cake:'🎂', cookie:'🍪', candy:'🍬', fish:'🐟', bird:'🐦', butterfl:'🦋', rabbit:'🐰', bunny:'🐰', owl:'🦉', rain:'🌧️',
+       rainbow:'🌈', cloud:'☁️', sea:'🌊', wave:'🌊', fire:'🔥', light:'✨', sparkl:'✨', glow:'✨', music:'🎵', song:'🎶', sing:'🎶', danc:'💃',
+       sleep:'😴', dream:'💭', gift:'🎁', rocket:'🚀', planet:'🪐', treasure:'💰', crown:'👑', magic:'🪄', hug:'🤗', happy:'😊'},
+  es: {estrella:'⭐', sol:'☀️', nieve:'❄️', flor:'🌸', árbol:'🌳', corazón:'❤️', amor:'💖', risa:'😂', puerta:'🚪', libro:'📚', pez:'🐟', pájaro:'🐦',
+       mariposa:'🦋', lluvia:'🌧️', arcoíris:'🌈', nube:'☁️', mar:'🌊', fuego:'🔥', luz:'✨', música:'🎵', canción:'🎶', sueño:'💭', regalo:'🎁', tesoro:'💰', magia:'🪄', feliz:'😊'},
+  fr: {étoile:'⭐', soleil:'☀️', neige:'❄️', fleur:'🌸', arbre:'🌳', cœur:'❤️', amour:'💖', rire:'😂', porte:'🚪', livre:'📚', poisson:'🐟', oiseau:'🐦',
+       papillon:'🦋', pluie:'🌧️', arc:'🌈', nuage:'☁️', mer:'🌊', feu:'🔥', lumière:'✨', musique:'🎵', chanson:'🎶', rêve:'💭', cadeau:'🎁', trésor:'💰', magie:'🪄', heureu:'😊'},
+  de: {stern:'⭐', sonne:'☀️', schnee:'❄️', blume:'🌸', baum:'🌳', herz:'❤️', liebe:'💖', lach:'😂', tür:'🚪', buch:'📚', fisch:'🐟', vogel:'🐦',
+       schmetterling:'🦋', regen:'🌧️', regenbogen:'🌈', wolke:'☁️', meer:'🌊', feuer:'🔥', licht:'✨', musik:'🎵', lied:'🎶', traum:'💭', geschenk:'🎁', schatz:'💰', zauber:'🪄', glücklich:'😊'}
+};
+
+let cin = null;
+let cinAC = null; // küçük ses efektleri için
+
+function cinSound(type){
+  try{
+    if(!cinAC) cinAC = new (window.AudioContext || window.webkitAudioContext)();
+    const t = cinAC.currentTime, o = cinAC.createOscillator(), g = cinAC.createGain();
+    o.type = 'sine';
+    if(type === 'chime'){ o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(1760, t + 0.25); }
+    else { o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(980, t + 0.12); }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.08, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (type === 'chime' ? 0.6 : 0.25));
+    o.connect(g); g.connect(cinAC.destination);
+    o.start(t); o.stop(t + 0.7);
+  }catch(e){}
+}
+
+// Hikâyeyi sahnelere böl: paragraflar varsa onları, yoksa 2-3 cümlelik parçaları kullan
+function cinemaScenes(text){
+  const paras = text.split(/\n\s*\n/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if(paras.length >= 3) return paras;
+  const flat = text.replace(/\s+/g, ' ').trim();
+  const sents = (flat.match(/[^.!?]+[.!?]+["”»]?|[^.!?]+$/g) || [flat]).map(s => s.trim()).filter(Boolean);
+  const per = Math.max(1, Math.ceil(sents.length / 6));
+  const out = [];
+  for(let i = 0; i < sents.length; i += per) out.push(sents.slice(i, i + per).join(' '));
+  return out;
+}
+
+// Hikâyede 2+ kez geçen tırnak içi sözler = nakarat
+function cinRefrains(text){
+  const counts = {};
+  (text.match(/["“«]([^"”»]{8,90})["”»]/g) || []).forEach(q => {
+    const k = q.replace(/["“”«»]/g, '').trim().toLocaleLowerCase();
+    counts[k] = (counts[k] || 0) + 1;
+  });
+  return Object.keys(counts).filter(k => counts[k] >= 2);
+}
+
+const cinClean = w => w.toLocaleLowerCase().replace(/[^\p{L}]/gu, '');
+
+function cinStopAudio(){
+  if(!cin) return;
+  cin.session++;
+  clearTimeout(cin.timer);
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  document.getElementById('cinChar').classList.remove('talk');
+  document.getElementById('cinBubble').classList.remove('show');
+  document.getElementById('cinBanner').classList.remove('show');
+}
+
+function openCinema(){
+  if(cin){ closeCinema(); return; }          // düğme açık sinemayı kapatır
+  if(!activeStory) return;
+  stopTTS();
+  const box = document.getElementById('storyPart1El');
+  const text = (activeStory.part1 + ' ' + (activeStory.endA || '')).trim();
+  const scenes = cinemaScenes(text);
+  const t = CINEMA_TXT[lang] || CINEMA_TXT.en;
+  cin = {scenes, idx: -1, playing: true, session: 0, timer: null, original: box.textContent,
+         refrains: cinRefrains(text), offsets: [], lastPop: 0, popped: new Set()};
+
+  // Metni kelime kelime span'lere çevir (sahneler paragraf olarak)
+  let g = 0, html = [];
+  scenes.forEach((sc, si) => {
+    cin.offsets.push(g);
+    const ws = sc.split(' ').map(w =>
+      `<span id="sw${g++}" data-s="${si}">${w.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`);
+    html.push(ws.join(' '));
+  });
+  box.innerHTML = html.join('<br><br>');
+  box.classList.add('cin-mode');
+  box.onclick = e => { const s = e.target.closest('span[data-s]'); if(s && cin && cin.idx >= 0) cinGo(+s.dataset.s); };
+
+  const placeKey = activeStory.placeImg || (sel.place && sel.place.img);
+  const p = document.getElementById('cinPlayer');
+  p.style.background = PLACE_GRADIENTS[placeKey] || 'linear-gradient(135deg,#1a0a2e,#2d1b69)';
+  document.getElementById('cinBack').style.backgroundImage = IMGS[placeKey] ? `url(${IMGS[placeKey]})` : 'none';
+  document.getElementById('cinChar').src = IMGS[activeStory.charImg || (sel.char && sel.char.img)] || '';
+  document.getElementById('cinObj').src = IMGS[activeStory.objImg || (sel.obj && sel.obj.img)] || '';
+  document.getElementById('cinObj').classList.remove('show', 'glow');
+  document.getElementById('cinTitle').textContent = activeStory.title;
+  document.getElementById('cinEndTxt').textContent = t.end;
+  document.getElementById('cinReplay').textContent = t.replay;
+  document.getElementById('cinClose2').textContent = t.close;
+  document.getElementById('cinPlay').textContent = '⏸';
+  document.getElementById('cinOpenBtn').textContent = t.stop;
+  document.getElementById('cinProg').innerHTML = scenes.map(() => '<span></span>').join('');
+  document.getElementById('cinPops').innerHTML = '';
+
+  p.classList.remove('ended', 'paused');
+  p.classList.add('open', 'intro');
+  startScene(placeKey, 'cinFx');
+  cinSound('chime');
+  p.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+
+  cin.timer = setTimeout(() => {
+    p.classList.remove('intro');
+    const ch = document.getElementById('cinChar');
+    ch.classList.remove('enter'); void ch.offsetWidth; ch.classList.add('enter');
+    cinGo(0);
+  }, 2400);
+}
+
+function cinGo(i){
+  if(!cin) return;
+  if(i >= cin.scenes.length){ cinEnd(); return; }
+  if(i < 0) i = 0;
+  const changed = i !== cin.idx;
+  cinStopAudio();
+  cin.idx = i;
+  cin.popped = new Set();
+  const session = cin.session;
+
+  document.querySelectorAll('#cinProg span').forEach((s, k) => {
+    s.className = k < i ? 'done' : (k === i ? 'cur' : '');
+  });
+  document.querySelectorAll('#storyPart1El span').forEach(s => {
+    s.classList.toggle('cur-scene', +s.dataset.s === i);
+    s.classList.remove('on');
+  });
+  cinScrollTo(document.getElementById('sw' + cin.offsets[i]));
+
+  // Sahne geçişi: daire perde + arka planda yavaş yakınlaşma
+  if(changed && i > 0){
+    const wipe = document.getElementById('cinWipe');
+    wipe.classList.remove('run'); void wipe.offsetWidth; wipe.classList.add('run');
+  }
+  const back = document.getElementById('cinBack');
+  back.classList.remove('kbA', 'kbB'); void back.offsetWidth;
+  back.classList.add(i % 2 ? 'kbB' : 'kbA');
+  if(i === 1) cinShowObj();
+
+  if(cin.playing) cinSpeak(session, cin.scenes[i], cin.offsets[i]);
+}
+
+// Metin kutusunu okunan kelimeye kaydır (yalnızca kutunun içinde)
+function cinScrollTo(w){
+  if(!w) return;
+  const wrap = w.closest('.scroll-wrap');
+  if(!wrap) return;
+  const delta = w.getBoundingClientRect().top - wrap.getBoundingClientRect().top - wrap.clientHeight / 3;
+  if(Math.abs(delta) > 20) wrap.scrollBy({top: delta, behavior: 'smooth'});
+}
+
+function cinShowObj(){
+  const o = document.getElementById('cinObj');
+  if(!o.classList.contains('show')){ o.classList.add('show'); cinSound('chime'); }
+  o.classList.add('glow');
+  clearTimeout(o._t);
+  o._t = setTimeout(() => o.classList.remove('glow'), 900);
+}
+
+function cinPopEmoji(emo){
+  const now = Date.now();
+  if(now - cin.lastPop < 1100 || cin.popped.has(emo)) return;
+  cin.lastPop = now;
+  cin.popped.add(emo);
+  const e = document.createElement('div');
+  e.className = 'cin-pop';
+  e.textContent = emo;
+  e.style.left = (30 + Math.random() * 45) + '%';
+  e.style.top = (18 + Math.random() * 35) + '%';
+  document.getElementById('cinPops').appendChild(e);
+  setTimeout(() => e.remove(), 2500);
+  cinSound('pop');
+}
+
+// Okunan her kelimede: vurgula, emoji çıkar, nesneyi parlat
+function cinOnWord(g){
+  document.querySelectorAll('#storyPart1El span.on').forEach(x => x.classList.remove('on'));
+  const w = document.getElementById('sw' + g);
+  if(!w) return;
+  w.classList.add('on');
+  cinScrollTo(w);
+  const word = cinClean(w.textContent);
+  if(word.length < 3) return;
+  const map = CIN_WORDS[lang] || CIN_WORDS.en;
+  for(const k in map){ if(word.startsWith(k)){ cinPopEmoji(map[k]); break; } }
+  const objWord = cinClean((sel.obj && (sel.obj[lang] || sel.obj.en) || '').split(' ').pop());
+  if(objWord.length >= 3 && word.startsWith(objWord.slice(0, Math.max(3, objWord.length - 1)))) cinShowObj();
+}
+
+// Sahneyi cümle cümle seslendir; diyalogda karakter konuşur, soruda düşünme molası, nakaratta "birlikte söyle"
+function cinSpeak(session, text, base0){
+  const t = CINEMA_TXT[lang] || CINEMA_TXT.en;
+  const goNext = delay => {
+    cin.timer = setTimeout(() => { if(cin && session === cin.session) cinGo(cin.idx + 1); }, delay);
+  };
+  if(!window.speechSynthesis){ goNext(Math.max(3000, text.split(' ').length * 400)); return; }
+
+  const sents = (text.match(/[^.!?]+[.!?]+["”»]?|[^.!?]+$/g) || [text]).map(s => s.trim()).filter(Boolean);
+  const offs = [];
+  let acc = base0;
+  sents.forEach(s => { offs.push(acc); acc += s.split(' ').length; });
+
+  const langObj = LANGS.find(l => l.code === lang);
+  const ttsLang = langObj ? langObj.tts : 'en-GB';
+  const voice = getChosenVoice(ttsLang);
+  const ch = document.getElementById('cinChar');
+  const bubble = document.getElementById('cinBubble');
+  const banner = document.getElementById('cinBanner');
+  let si = 0;
+
+  const next = () => {
+    if(!cin || session !== cin.session || !cin.playing) return;
+    ch.classList.remove('talk');
+    bubble.classList.remove('show');
+    banner.classList.remove('show');
+    if(si >= sents.length){ goNext(900); return; }
+
+    const s = sents[si], base = offs[si];
+    const isDialog = /["“«]/.test(s);
+    const isQuestion = /\?\s*$/.test(s) && !isDialog;
+    const low = s.toLocaleLowerCase();
+    const refrain = cin.refrains.find(r => low.includes(r));
+
+    if(isDialog){ ch.classList.add('talk'); bubble.textContent = '💬'; bubble.classList.add('show'); }
+    if(refrain){
+      banner.innerHTML = `<small>${t.sing}</small>“${s.match(/["“«]([^"”»]+)["”»]/)?.[1] || refrain}”`;
+      banner.classList.add('show');
+      cinSound('chime');
+    }
+
+    const u = new SpeechSynthesisUtterance(s);
+    if(voice) u.voice = voice;
+    u.lang = voice ? voice.lang : ttsLang;
+    u.rate = ttsRate;
+    u.onboundary = e => {
+      if(!cin || session !== cin.session || (e.name && e.name !== 'word')) return;
+      const before = s.slice(0, e.charIndex).trim();
+      cinOnWord(base + (before ? before.split(/\s+/).length : 0));
+    };
+    const after = () => {
+      si++;
+      if(isQuestion && cin && session === cin.session){
+        bubble.textContent = t.think;
+        bubble.classList.add('show');
+        cin.timer = setTimeout(next, 3000);   // çocuğa düşünme molası
+      } else next();
+    };
+    u.onend = after;
+    u.onerror = () => { si++; next(); };
+    window.speechSynthesis.speak(u);
+  };
+  next();
+}
+
+function cinToggle(){
+  if(!cin || cin.idx < 0) return;
+  cin.playing = !cin.playing;
+  document.getElementById('cinPlayer').classList.toggle('paused', !cin.playing);
+  document.getElementById('cinPlay').textContent = cin.playing ? '⏸' : '▶';
+  if(cin.playing) cinGo(cin.idx); else cinStopAudio();
+}
+
+function cinPrev(){ if(cin && cin.idx >= 0) cinGo(cin.idx - 1); }
+function cinNext(){ if(cin && cin.idx >= 0) cinGo(cin.idx + 1); }
+
+function cinEnd(){
+  cinStopAudio();
+  document.querySelectorAll('#cinProg span').forEach(s => s.className = 'done');
+  document.querySelectorAll('#storyPart1El span').forEach(s => s.classList.remove('on', 'cur-scene'));
+  document.getElementById('cinPlayer').classList.add('ended');
+  cinSound('chime');
+}
+
+function cinReplay(){
+  if(!cin) return;
+  cin.playing = true;
+  document.getElementById('cinPlayer').classList.remove('ended', 'paused');
+  document.getElementById('cinPlay').textContent = '⏸';
+  cinGo(0);
+}
+
+function closeCinema(){
+  if(!cin) return;
+  cinStopAudio();
+  const box = document.getElementById('storyPart1El');
+  box.textContent = cin.original;
+  box.classList.remove('cin-mode');
+  box.onclick = null;
+  cin = null;
+  document.getElementById('cinPlayer').classList.remove('open', 'intro', 'ended', 'paused');
+  document.getElementById('cinFx').innerHTML = '';
+  document.getElementById('cinPops').innerHTML = '';
+  const b = document.getElementById('cinOpenBtn');
+  if(b) b.textContent = (CINEMA_TXT[lang] || CINEMA_TXT.en).btn;
+}
+
+// Klavye: Esc kapatır, boşluk duraklatır, oklar sahne değiştirir
+document.addEventListener('keydown', e => {
+  if(!cin || /input|textarea/i.test(document.activeElement?.tagName || '')) return;
+  if(e.key === 'Escape') closeCinema();
+  else if(e.key === ' '){ e.preventDefault(); cinToggle(); }
+  else if(e.key === 'ArrowRight') cinNext();
+  else if(e.key === 'ArrowLeft') cinPrev();
+});
+
+// Sesli Dinle'ye basılırsa sinema kapansın (ikisi aynı anda okumasın)
+const _speakTextBeforeCinema = speakText;
+speakText = function(which){
+  if(cin) closeCinema();
+  return _speakTextBeforeCinema(which);
+};
+
+// Hikâye ekranı açılınca düğme yazısını ayarla; başka ekrana geçilince sinemayı kapat
+const _showScreenBeforeCinema = showScreen;
+showScreen = function(id){
+  if(id !== 'screen-story') closeCinema();
+  _showScreenBeforeCinema(id);
+  if(id === 'screen-story'){
+    const b = document.getElementById('cinOpenBtn');
+    if(b) b.textContent = (CINEMA_TXT[lang] || CINEMA_TXT.en).btn;
+  }
+};
+// ─────────────────────────────────────────────
+// VİDEO OLUŞTURMA: sunucuda resimli + seslendirilmiş MP4 üretir
+// ─────────────────────────────────────────────
+const VIDEO_TXT = {
+  tr: {btn:'🎥 Videomu Oluştur', note:'Bu işlem 1-3 dakika sürebilir. Bu ekranda kalabilirsin.',
+       steps:{queued:'⏳ Hazırlanıyor...', prompts:'🎨 Sahneler tasarlanıyor...', images:'🖌️ Resimler çiziliyor...', voice:'🎙️ Masal seslendiriliyor...', video:'🎬 Video birleştiriliyor...'},
+       done:'✅ Videon hazır!', dl:'⬇️ Videoyu İndir', err:'😕 Video oluşturulamadı. Biraz sonra tekrar dene.'},
+  en: {btn:'🎥 Make My Video', note:'This can take 1-3 minutes. You can stay on this screen.',
+       steps:{queued:'⏳ Getting ready...', prompts:'🎨 Designing the scenes...', images:'🖌️ Painting the pictures...', voice:'🎙️ Recording the narration...', video:'🎬 Putting the video together...'},
+       done:'✅ Your video is ready!', dl:'⬇️ Download Video', err:'😕 The video could not be made. Please try again later.'},
+  es: {btn:'🎥 Crear mi vídeo', note:'Esto puede tardar 1-3 minutos. Puedes quedarte en esta pantalla.',
+       steps:{queued:'⏳ Preparando...', prompts:'🎨 Diseñando las escenas...', images:'🖌️ Pintando los dibujos...', voice:'🎙️ Grabando la narración...', video:'🎬 Montando el vídeo...'},
+       done:'✅ ¡Tu vídeo está listo!', dl:'⬇️ Descargar vídeo', err:'😕 No se pudo crear el vídeo. Inténtalo más tarde.'},
+  fr: {btn:'🎥 Créer ma vidéo', note:'Cela peut prendre 1 à 3 minutes. Tu peux rester sur cet écran.',
+       steps:{queued:'⏳ Préparation...', prompts:'🎨 Création des scènes...', images:'🖌️ Peinture des images...', voice:'🎙️ Enregistrement de la voix...', video:'🎬 Montage de la vidéo...'},
+       done:'✅ Ta vidéo est prête !', dl:'⬇️ Télécharger la vidéo', err:'😕 La vidéo n’a pas pu être créée. Réessaie plus tard.'},
+  de: {btn:'🎥 Mein Video erstellen', note:'Das kann 1-3 Minuten dauern. Du kannst auf diesem Bildschirm bleiben.',
+       steps:{queued:'⏳ Wird vorbereitet...', prompts:'🎨 Szenen werden entworfen...', images:'🖌️ Bilder werden gemalt...', voice:'🎙️ Geschichte wird vorgelesen...', video:'🎬 Video wird zusammengesetzt...'},
+       done:'✅ Dein Video ist fertig!', dl:'⬇️ Video herunterladen', err:'😕 Das Video konnte nicht erstellt werden. Versuch es später noch einmal.'}
+};
+
+let videoJob = null; // {id, timer}
+
+async function makeVideo(){
+  if(!activeStory || videoJob) return;
+  const t = VIDEO_TXT[lang] || VIDEO_TXT.en;
+  const box = document.getElementById('videoBox');
+  const text = (activeStory.part1 + ' ' + (activeStory.endA || '')).trim();
+  const scenes = cinemaScenes(text);
+  while(scenes.length > 10){ const last = scenes.pop(); scenes[scenes.length - 1] += ' ' + last; }
+
+  box.classList.add('show');
+  box.innerHTML = `<div class="vid-step" id="vidStep">${t.steps.queued}</div>
+    <div class="vid-bar"><i id="vidBar"></i></div><div class="vid-note">${t.note}</div>`;
+  document.getElementById('vidBtn').disabled = true;
+  box.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+
+  try{
+    const res = await fetch('/api/video', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        scenes, lang,
+        character: sel.char[lang] || sel.char.en,
+        place: sel.place[lang] || sel.place.en,
+        object: sel.obj[lang] || sel.obj.en,
+        gender: heroGender, withChar: heroWithChar, heroName
+      })
+    });
+    const data = await res.json().catch(() => ({ error: 'HTTP ' + res.status }));
+    if(!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+    videoJob = {id: data.id, timer: null};
+    pollVideo();
+  }catch(e){ videoFail(e); }
+}
+
+async function pollVideo(){
+  if(!videoJob) return;
+  const t = VIDEO_TXT[lang] || VIDEO_TXT.en;
+  try{
+    const res = await fetch('/api/video/' + videoJob.id);
+    const job = await res.json().catch(() => ({ error: 'HTTP ' + res.status }));
+    if(!res.ok) throw new Error(job.error || 'HTTP ' + res.status);
+    const bar = document.getElementById('vidBar'), step = document.getElementById('vidStep');
+    if(bar) bar.style.width = job.progress + '%';
+    if(step && t.steps[job.step]) step.textContent = t.steps[job.step];
+    if(job.status === 'done') return videoDone(job.url);
+    if(job.status === 'error') throw new Error(job.error);
+    videoJob.timer = setTimeout(pollVideo, 2000);
+  }catch(e){ videoFail(e); }
+}
+
+function videoDone(url){
+  const t = VIDEO_TXT[lang] || VIDEO_TXT.en;
+  const name = ((activeStory && activeStory.title) || 'masal').replace(/[^\p{L}\p{N} ]/gu, '').trim().replace(/\s+/g, '-') + '.mp4';
+  document.getElementById('videoBox').innerHTML =
+    `<div class="vid-step">${t.done}</div><video controls playsinline src="${url}"></video>
+     <a class="vid-dl" href="${url}" download="${name}">${t.dl}</a>`;
+  videoJob = null;
+  document.getElementById('vidBtn').disabled = false;
+}
+
+function videoFail(e){
+  console.warn('Video hatası:', e && e.message ? e.message : e);
+  const t = VIDEO_TXT[lang] || VIDEO_TXT.en;
+  document.getElementById('videoBox').innerHTML = `<div class="vid-step">${t.err}</div>`;
+  if(videoJob) clearTimeout(videoJob.timer);
+  videoJob = null;
+  document.getElementById('vidBtn').disabled = false;
+}
+
+function resetVideoBox(){
+  if(videoJob) clearTimeout(videoJob.timer);
+  videoJob = null;
+  const box = document.getElementById('videoBox');
+  if(box){ box.classList.remove('show'); box.innerHTML = ''; }
+  const btn = document.getElementById('vidBtn');
+  if(btn){ btn.disabled = false; btn.textContent = (VIDEO_TXT[lang] || VIDEO_TXT.en).btn; }
+}
+
+// Yeni bir hikâye ekranı açılınca video kutusunu sıfırla
+const _showScreenBeforeVideo = showScreen;
+showScreen = function(id){
+  _showScreenBeforeVideo(id);
+  if(id === 'screen-story') resetVideoBox();
+};
 function leaveStory(){
   stopTTS();
   // Müziği durdurmuyoruz — ana menüde de çalmaya devam etsin
@@ -2132,8 +2675,8 @@ function stopScene(){
   if(b) b.style.opacity = '';
 }
 
-function startScene(key){
-  const el = document.getElementById('storyScene');
+function startScene(key, elId){
+  const el = document.getElementById(elId || 'storyScene');
   if(!el) return;
   el.innerHTML = '';
   const sc = SCENES[key];
