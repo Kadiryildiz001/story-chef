@@ -8,7 +8,7 @@ const app = express();
 app.set('trust proxy', 1); // Render'ın proxy'si arkasında gerçek kullanıcı IP'sini kullan
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }); // Anahtar .env dosyasından okunur
 const MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash'];
-app.use(express.json({ limit: '10kb' }));
+app.use(express.json({ limit: '32kb' }));
 app.use(express.static('public'));
 // Aynı kişi 15 dakikada en fazla 30 hikâye isteyebilsin (kötüye kullanıma karşı)
 app.use('/api/', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, skip: req => req.method === 'GET' }));
@@ -140,4 +140,28 @@ Ek gerekmiyorsa sadece {hero} yaz. Etiketin arkasına kesme işareti ya da ek ko
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Story Chef çalışıyor: http://localhost:${PORT}`));
+// İçerik bildirimleri (Google Play yapay zekâ kuralı). Render loglarına yazılır;
+// .env'de REPORT_WEBHOOK varsa (örn. Discord kanal webhook'u) oraya da gönderilir.
+app.post('/api/report', (req, res) => {
+  const b = req.body || {};
+  const report = {
+    time: new Date().toISOString(),
+    lang: String(b.lang || '').slice(0, 5),
+    reason: String(b.reason || '').slice(0, 60),
+    note: String(b.note || '').slice(0, 500),
+    ai: !!b.ai,
+    title: String(b.title || '').slice(0, 200),
+    story: String(b.story || '').slice(0, 4000)
+  };
+  console.log('🚩 BİLDİRİM', JSON.stringify(report));
+  if (process.env.REPORT_WEBHOOK) {
+    fetch(process.env.REPORT_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: `🚩 ${report.reason} | ${report.lang} | ${report.title}\n${report.note}\n\n${report.story.slice(0, 1500)}` })
+    }).catch(() => {});
+  }
+  res.json({ ok: true });
+});
+
 registerVideoRoutes(app, ai);

@@ -445,6 +445,25 @@ body{transition:background 0.8s ease;}
 .vid-note{font-size:12px;opacity:.7;}
 #videoBox video{width:100%;margin-top:8px;border-radius:14px;background:#000;}
 .vid-dl{display:inline-block;margin-top:10px;padding:10px 22px;border-radius:24px;background:linear-gradient(135deg,#FF9A5C,#FF6B9D);color:#fff;font-family:'Baloo 2',cursive;font-size:16px;font-weight:800;text-decoration:none;}
+/* ── Ebeveyn kapısı, bildirme, izin pencereleri ── */
+.pg-overlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(30,15,50,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);}
+.pg-overlay.show{display:flex;}
+.pg-box{width:100%;max-width:360px;padding:22px 20px;border-radius:24px;background:#fff;color:var(--text);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3);font-family:'Nunito',sans-serif;}
+.pg-box h3{margin:0 0 6px;font-family:'Baloo 2',cursive;font-size:21px;color:var(--purple);}
+.pg-box p{margin:0 0 12px;font-size:14px;line-height:1.45;}
+.pg-q{font-family:'Baloo 2',cursive;font-size:30px;font-weight:800;margin:6px 0 12px;}
+.pg-ans{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px;}
+.pg-ans button,.pg-act button{padding:12px;border:2px solid var(--peach);border-radius:16px;background:#fff;font-family:'Baloo 2',cursive;font-size:18px;font-weight:800;color:var(--text);cursor:pointer;}
+.pg-act{display:flex;flex-direction:column;gap:8px;margin-bottom:6px;}
+.pg-act button{font-size:16px;}
+.pg-act button.primary{background:linear-gradient(135deg,#FF9A5C,#FF6B9D);color:#fff;border-color:transparent;}
+.pg-reasons{display:flex;flex-direction:column;gap:6px;text-align:left;margin-bottom:10px;font-size:14px;font-weight:700;}
+.pg-reasons label{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:#FFF5EE;cursor:pointer;}
+.pg-box textarea{width:100%;box-sizing:border-box;min-height:60px;padding:8px 10px;border:2px solid #F1E6FF;border-radius:12px;font-family:'Nunito',sans-serif;font-size:14px;resize:vertical;margin-bottom:10px;}
+.pg-cancel{background:none;border:none;color:#7B6B6B;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px;}
+.pg-err{color:#E0546B;font-size:13px;font-weight:700;min-height:18px;}
+.report-link{align-self:center;background:none;border:none;color:rgba(255,255,255,.85);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;text-decoration:underline;padding:6px 10px;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.5);}
+.privacy-link{display:block;margin:14px auto 4px;background:none;border:none;color:#7B6B6B;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -510,6 +529,7 @@ body{transition:background 0.8s ease;}
   <div id="errEl"></div>
   <button class="btn-main" id="btnCook" onclick="onCook()">🍳 Cook the Story!</button>
   <button class="lib-home-btn" id="btnLib" onclick="openLibrary()">📖 <span id="libBtnLbl">My Library</span></button>
+  <button class="privacy-link" id="privacyBtn" onclick="openPrivacy()">🔒 Gizlilik Politikası</button>
 </div>
 
 <!-- AD SCREEN -->
@@ -536,6 +556,9 @@ body{transition:background 0.8s ease;}
 <div id="storyStars"></div>
 <div id="storyBgOverlay"></div>
 <div id="storyScene"></div>
+<!-- EBEVEYN KAPISI / BİLDİRME / İZİN PENCERESİ -->
+<div class="pg-overlay" id="pgOverlay"><div class="pg-box" id="pgBox"></div></div>
+
 <div class="screen" id="screen-story">
   <div class="story-head" style="display:flex;align-items:center;gap:10px;width:100%;max-width:460px;">
     <button onclick="leaveStory()" style="background:rgba(255,255,255,0.25);border:none;border-radius:12px;padding:8px 12px;cursor:pointer;font-size:18px;flex-shrink:0;backdrop-filter:blur(8px);">←</button>
@@ -597,6 +620,7 @@ body{transition:background 0.8s ease;}
   <button class="btn-sec cin-open-btn" id="cinOpenBtn" onclick="openCinema()">🎬 Masal Sineması</button>
   <button class="btn-sec vid-btn" id="vidBtn" onclick="makeVideo()">🎥 Videomu Oluştur</button>
   <div id="videoBox"></div>
+  <button class="report-link" id="reportBtn" onclick="openReport()">🚩 Bu hikâyeyi bildir</button>
   <button class="voice-hint" id="voiceHintBtn1" onclick="showVoiceHelp()" style="display:none;"></button>
   <div class="choice-q" id="choiceQEl" style="display:none;"></div>
   <div class="choice-list" id="choiceListEl" style="display:none;"></div>
@@ -1449,7 +1473,7 @@ function onCook(){
   err.innerHTML='';
   const daily=getDailyCount();
   if(daily<1){incrementDailyCount();updateBadge();doPickAndShow();}
-  else{if(storyCount>0&&storyCount%3===0){showScreen('screen-ad');runAd();}else{doPickAndShow();}}
+  else{doPickAndShow();} // reklam ekranı kaldırıldı (çocuk uygulaması kuralları)
 }
 function runAd(){
   const t=UI[lang];let s=10;
@@ -1514,6 +1538,7 @@ async function pickStoryAI(){
     const ai = await fetchAIStory();
     const name = getDisplayName() || (sel.char[lang] || sel.char.en);
     const fill = s => fillHero(s, name);
+    activeStory.raw = ai.story;   // isimsiz video için etiketli ham metin
     activeStory.title = fill(ai.title);
     activeStory.part1 = fill(ai.story);
     activeStory.endA = '';
@@ -1646,6 +1671,7 @@ function pickStory(){
     .replace(/\{object\}/g, obj);
 
   activeStory={
+    tpl: story, // isimsiz video için şablon
     title:fill(story.title),
     part1:fill(story.part1),
     choiceQ:fill(story.choiceQ),
@@ -2548,7 +2574,7 @@ async function makeVideo(){
   if(!activeStory || videoJob) return;
   const t = VIDEO_TXT[lang] || VIDEO_TXT.en;
   const box = document.getElementById('videoBox');
-  const text = (activeStory.part1 + ' ' + (activeStory.endA || '')).trim();
+  const text = videoAnonymous ? anonymousStoryText() : (activeStory.part1 + ' ' + (activeStory.endA || '')).trim();
   const scenes = cinemaScenes(text);
   while(scenes.length > 10){ const last = scenes.pop(); scenes[scenes.length - 1] += ' ' + last; }
 
@@ -2567,7 +2593,7 @@ async function makeVideo(){
         character: sel.char[lang] || sel.char.en,
         place: sel.place[lang] || sel.place.en,
         object: sel.obj[lang] || sel.obj.en,
-        gender: heroGender, withChar: heroWithChar, heroName
+        gender: heroGender, withChar: heroWithChar, heroName: videoAnonymous ? '' : heroName
       })
     });
     const data = await res.json().catch(() => ({ error: 'HTTP ' + res.status }));
@@ -2606,7 +2632,15 @@ function videoDone(url){
 function videoFail(e){
   console.warn('Video hatası:', e && e.message ? e.message : e);
   const t = VIDEO_TXT[lang] || VIDEO_TXT.en;
-  document.getElementById('videoBox').innerHTML = `<div class="vid-step">${t.err}</div>`;
+  const quota = {
+    tr: '🎙️ Bugünkü ücretsiz seslendirme hakkı doldu. Yarın tekrar dene!',
+    en: '🎙️ Today’s free narration limit is used up. Try again tomorrow!',
+    es: '🎙️ Se acabó la narración gratuita de hoy. ¡Inténtalo mañana!',
+    fr: '🎙️ La narration gratuite du jour est épuisée. Réessaie demain !',
+    de: '🎙️ Die kostenlose Sprachausgabe für heute ist aufgebraucht. Versuch es morgen!'
+  };
+  const msg = (e && e.message === 'tts_quota') ? (quota[lang] || quota.en) : t.err;
+  document.getElementById('videoBox').innerHTML = `<div class="vid-step">${msg}</div>`;
   if(videoJob) clearTimeout(videoJob.timer);
   videoJob = null;
   document.getElementById('vidBtn').disabled = false;
@@ -2627,6 +2661,139 @@ showScreen = function(id){
   _showScreenBeforeVideo(id);
   if(id === 'screen-story') resetVideoBox();
 };
+// ─────────────────────────────────────────────
+// ÇOCUK UYGULAMASI KURALLARI: ebeveyn kapısı, içerik bildirme, video izni, gizlilik
+// ─────────────────────────────────────────────
+const KIDS_TXT = {
+  tr: {gateT:'👨‍👩‍👧 Ebeveyn Kontrolü', gateP:'Bu bölüm yetişkinler içindir. Devam etmek için soruyu cevaplayın.', wrong:'Yanlış cevap, tekrar deneyin.', cancel:'Vazgeç',
+       repBtn:'🚩 Bu hikâyeyi bildir', repT:'🚩 Hikâyeyi Bildir', repP:'Bu hikâyede neyi uygunsuz buldunuz?', reasons:['Uygunsuz içerik','Korkutucu ya da üzücü','Anlamsız ya da hatalı','Diğer'],
+       note:'İsterseniz kısa bir not ekleyin (isteğe bağlı)', send:'Gönder', thanks:'Teşekkürler! Bildiriminiz bize ulaştı. 💛', close:'Kapat', sendErr:'Gönderilemedi. İnternet bağlantınızı kontrol edin.',
+       vidT:'🎥 Video Seslendirmesi', vidP:'Video hazırlanırken hikâye metni seslendirme için Google\'ın yapay zekâ servisine gönderilir. Çocuğunuzun adı da gönderilsin mi?',
+       vidName:'İsimle oluştur', vidAnon:'İsimsiz oluştur (“Kahraman”)', anon:'Kahraman', privacy:'🔒 Gizlilik Politikası'},
+  en: {gateT:'👨‍👩‍👧 Parent Check', gateP:'This section is for grown-ups. Answer the question to continue.', wrong:'Wrong answer, please try again.', cancel:'Cancel',
+       repBtn:'🚩 Report this story', repT:'🚩 Report Story', repP:'What did you find inappropriate?', reasons:['Inappropriate content','Scary or upsetting','Nonsense or wrong','Other'],
+       note:'Add a short note if you like (optional)', send:'Send', thanks:'Thank you! We received your report. 💛', close:'Close', sendErr:'Could not send. Please check your connection.',
+       vidT:'🎥 Video Narration', vidP:'To make the video, the story text is sent to Google\'s AI service for narration. Should your child\'s name be included?',
+       vidName:'Create with name', vidAnon:'Create without name (“Hero”)', anon:'Hero', privacy:'🔒 Privacy Policy'},
+  es: {gateT:'👨‍👩‍👧 Control parental', gateP:'Esta sección es para adultos. Responde la pregunta para continuar.', wrong:'Respuesta incorrecta, inténtalo de nuevo.', cancel:'Cancelar',
+       repBtn:'🚩 Denunciar este cuento', repT:'🚩 Denunciar cuento', repP:'¿Qué te pareció inapropiado?', reasons:['Contenido inapropiado','Da miedo o es triste','Sin sentido o incorrecto','Otro'],
+       note:'Añade una nota si quieres (opcional)', send:'Enviar', thanks:'¡Gracias! Hemos recibido tu aviso. 💛', close:'Cerrar', sendErr:'No se pudo enviar. Revisa tu conexión.',
+       vidT:'🎥 Narración del vídeo', vidP:'Para crear el vídeo, el texto se envía al servicio de IA de Google para narrarlo. ¿Incluir el nombre de tu hijo?',
+       vidName:'Crear con nombre', vidAnon:'Crear sin nombre (“Héroe”)', anon:'Héroe', privacy:'🔒 Política de privacidad'},
+  fr: {gateT:'👨‍👩‍👧 Contrôle parental', gateP:'Cette section est réservée aux adultes. Réponds à la question pour continuer.', wrong:'Mauvaise réponse, réessaie.', cancel:'Annuler',
+       repBtn:'🚩 Signaler cette histoire', repT:'🚩 Signaler l’histoire', repP:'Qu’avez-vous trouvé inapproprié ?', reasons:['Contenu inapproprié','Effrayant ou triste','Incohérent ou erroné','Autre'],
+       note:'Ajoutez une courte note si vous voulez (facultatif)', send:'Envoyer', thanks:'Merci ! Nous avons reçu votre signalement. 💛', close:'Fermer', sendErr:'Envoi impossible. Vérifiez votre connexion.',
+       vidT:'🎥 Narration de la vidéo', vidP:'Pour créer la vidéo, le texte est envoyé au service d’IA de Google pour la narration. Inclure le prénom de votre enfant ?',
+       vidName:'Créer avec le prénom', vidAnon:'Créer sans prénom (« Héros »)', anon:'Héros', privacy:'🔒 Politique de confidentialité'},
+  de: {gateT:'👨‍👩‍👧 Elternkontrolle', gateP:'Dieser Bereich ist für Erwachsene. Beantworte die Frage, um fortzufahren.', wrong:'Falsche Antwort, bitte noch einmal.', cancel:'Abbrechen',
+       repBtn:'🚩 Diese Geschichte melden', repT:'🚩 Geschichte melden', repP:'Was fanden Sie unangemessen?', reasons:['Unangemessener Inhalt','Gruselig oder traurig','Unsinnig oder fehlerhaft','Sonstiges'],
+       note:'Kurze Notiz hinzufügen (optional)', send:'Senden', thanks:'Danke! Ihre Meldung ist angekommen. 💛', close:'Schließen', sendErr:'Senden fehlgeschlagen. Bitte Verbindung prüfen.',
+       vidT:'🎥 Video-Sprachausgabe', vidP:'Für das Video wird der Text an den KI-Dienst von Google gesendet und vorgelesen. Soll der Name Ihres Kindes enthalten sein?',
+       vidName:'Mit Namen erstellen', vidAnon:'Ohne Namen erstellen („Held“)', anon:'Held', privacy:'🔒 Datenschutzerklärung'}
+};
+const kt = () => KIDS_TXT[lang] || KIDS_TXT.en;
+const escH = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function pgOpen(html){ document.getElementById('pgBox').innerHTML = html; document.getElementById('pgOverlay').classList.add('show'); }
+function pgClose(){ document.getElementById('pgOverlay').classList.remove('show'); }
+
+// Ebeveyn kapısı: çarpma sorusu (küçük çocukların çözemeyeceği), doğruysa onPass çalışır
+function parentGate(onPass){
+  const t = kt();
+  const a = 3 + Math.floor(Math.random() * 7), b = 3 + Math.floor(Math.random() * 7), ans = a * b;
+  const opts = new Set([ans]);
+  while(opts.size < 4){ const d = ans + (Math.floor(Math.random() * 9) - 4) * (Math.random() < .5 ? 1 : a); if(d > 0) opts.add(d); }
+  const list = [...opts].sort(() => Math.random() - .5);
+  pgOpen(`<h3>${t.gateT}</h3><p>${t.gateP}</p><div class="pg-q">${a} × ${b} = ?</div>
+    <div class="pg-ans">${list.map(v => `<button data-v="${v}">${v}</button>`).join('')}</div>
+    <div class="pg-err" id="pgErr"></div><button class="pg-cancel" onclick="pgClose()">${t.cancel}</button>`);
+  document.querySelectorAll('#pgBox .pg-ans button').forEach(btn => btn.onclick = () => {
+    if(+btn.dataset.v === ans){ pgClose(); onPass(); }
+    else document.getElementById('pgErr').textContent = t.wrong;
+  });
+}
+
+// İçerik bildirme (Google Play yapay zekâ kuralı: uygulamadan çıkmadan bildirim)
+function openReport(){
+  if(!activeStory) return;
+  parentGate(() => {
+    const t = kt();
+    pgOpen(`<h3>${t.repT}</h3><p>${t.repP}</p>
+      <div class="pg-reasons">${t.reasons.map((r, i) => `<label><input type="radio" name="repReason" value="${i}" ${i === 0 ? 'checked' : ''}> ${r}</label>`).join('')}</div>
+      <textarea id="repNote" maxlength="500" placeholder="${escH(t.note)}"></textarea>
+      <div class="pg-act"><button class="primary" id="repSend">${t.send}</button></div>
+      <div class="pg-err" id="pgErr"></div><button class="pg-cancel" onclick="pgClose()">${t.cancel}</button>`);
+    document.getElementById('repSend').onclick = sendReport;
+  });
+}
+
+async function sendReport(){
+  const t = kt();
+  const reasonIdx = +(document.querySelector('input[name="repReason"]:checked') || {value: 3}).value;
+  const btn = document.getElementById('repSend');
+  btn.disabled = true;
+  try{
+    const res = await fetch('/api/report', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        lang, reason: KIDS_TXT.en.reasons[reasonIdx],
+        note: document.getElementById('repNote').value.slice(0, 500),
+        title: activeStory.title,
+        // Çocuğun adı bildirime eklenmez
+        story: (activeStory.part1 + ' ' + (activeStory.endA || '')).split(heroName || '\u0000').join('[isim]').slice(0, 4000),
+        ai: !!activeStory.raw
+      })
+    });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    pgOpen(`<h3>💛</h3><p>${t.thanks}</p><div class="pg-act"><button class="primary" onclick="pgClose()">${t.close}</button></div>`);
+  }catch(e){
+    document.getElementById('pgErr').textContent = t.sendErr;
+    btn.disabled = false;
+  }
+}
+
+// Gizlilik politikası (ebeveyn kapısının arkasında)
+function openPrivacy(){ parentGate(() => window.open('privacy.html', '_blank')); }
+
+// İsimsiz metin: çocuğun adı yerine "Kahraman" ile yeniden doldur
+function anonymousStoryText(){
+  const anon = kt().anon;
+  if(activeStory.raw) return fillHero(activeStory.raw, anon);
+  if(activeStory.tpl){
+    const place = sel.place[lang] || sel.place.en, obj = sel.obj[lang] || sel.obj.en;
+    const fill = s => (s || '').replace(/\{character\}/g, anon).replace(/\{place\}/g, place).replace(/\{object\}/g, obj);
+    return (fill(activeStory.tpl.part1) + ' ' + fill(activeStory.tpl.endA)).trim();
+  }
+  return (activeStory.part1 + ' ' + (activeStory.endA || '')).split(heroName || '\u0000').join(anon);
+}
+
+// Video: önce ebeveyn kapısı, sonra isim izni
+const _makeVideoOriginal = makeVideo;
+makeVideo = function(){
+  if(!activeStory || videoJob) return;
+  parentGate(() => {
+    const t = kt();
+    pgOpen(`<h3>${t.vidT}</h3><p>${t.vidP}</p>
+      <div class="pg-act"><button class="primary" id="vidAnon">${t.vidAnon}</button><button id="vidName">${t.vidName}</button></div>
+      <button class="pg-cancel" onclick="pgClose()">${t.cancel}</button>`);
+    document.getElementById('vidAnon').onclick = () => { pgClose(); videoAnonymous = true; _makeVideoOriginal(); };
+    document.getElementById('vidName').onclick = () => { pgClose(); videoAnonymous = false; _makeVideoOriginal(); };
+  });
+};
+let videoAnonymous = true;
+
+// Premium satın alma: ebeveyn kapısının arkasında
+const _onBuyTappedOriginal = onBuyTapped;
+onBuyTapped = function(){ closePremium(); parentGate(_onBuyTappedOriginal); };
+
+// Düğme yazılarını dile göre güncelle
+const _showScreenBeforeKids = showScreen;
+showScreen = function(id){
+  _showScreenBeforeKids(id);
+  const r = document.getElementById('reportBtn'); if(r) r.textContent = kt().repBtn;
+  const pv = document.getElementById('privacyBtn'); if(pv) pv.textContent = kt().privacy;
+};
+
 function leaveStory(){
   stopTTS();
   // Müziği durdurmuyoruz — ana menüde de çalmaya devam etsin

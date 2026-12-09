@@ -36,6 +36,7 @@ const jobs = new Map(); // id → {status, step, progress, url, error}
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const isBusy = err => /429|503|RESOURCE_EXHAUSTED|UNAVAILABLE|overloaded|quota/i.test(String(err && err.message));
+const isDaily = err => /per day|PerDay|daily/i.test(String(err && err.message)); // günlük kota: beklemek işe yaramaz
 
 export function registerVideoRoutes(app, ai) {
   fss.mkdirSync(VIDEO_DIR, { recursive: true });
@@ -96,18 +97,23 @@ async function runJob(id, job, ai, input) {
       await fs.writeFile(path.join(dir, `img${i}.jpg`), img);
     }
 
-    const durations = [];
-    for (let i = 0; i < n; i++) {
-      set('voice', 50 + 35 * i / n);
-      const { wav, seconds } = await makeVoice(ai, input.scenes[i]);
-      await fs.writeFile(path.join(dir, `voice${i}.wav`), wav);
-      durations.push(seconds);
+    // Seslendirme: ücretsiz kota az olduğu için sahneleri birkaç parçada birleştirip seslendiriyoruz
+    const chunks = groupScenes(input.scenes, 1400);
+    const parts = new Array(n);   // her sahne: {file, start, dur}
+    for (let c = 0; c < chunks.length; c++) {
+      set('voice', 50 + 35 * c / chunks.length);
+      const ch = chunks[c];
+      const { wav, seconds } = await makeVoice(ai, ch.idx.map(i => input.scenes[i]).join('\n\n'));
+      const file = `voice${c}.wav`;
+      await fs.writeFile(path.join(dir, file), wav);
+      const cuts = await sceneCuts(path.join(dir, file), seconds, ch.idx.map(i => input.scenes[i].length));
+      ch.idx.forEach((sceneIdx, k) => { parts[sceneIdx] = { file, start: cuts[k], dur: cuts[k + 1] - cuts[k] }; });
     }
 
     const list = [];
     for (let i = 0; i < n; i++) {
       set('video', 86 + 12 * i / n);
-      await makeClip(dir, i, durations[i]);
+      await makeClip(dir, i, parts[i]);
       list.push(`file 'clip${i}.mp4'`);
     }
     await fs.writeFile(path.join(dir, 'list.txt'), list.join('\n'));
@@ -219,7 +225,7 @@ async function ttsOnce(route, text) {
 let ttsWorking = null; // çalışan yol bulununca sonraki sahnelerde doğrudan onu kullan
 
 async function makeVoice(ai, text) {
-  let lastErr;
+  let lastErr, quotaHit = false;
   const routes = ttsWorking ? [ttsWorking, ...TTS_ROUTES.filter(r => r !== ttsWorking)] : TTS_ROUTES;
   for (const route of routes) {
     for (let attempt = 1; attempt <= 3; attempt++) {
@@ -230,11 +236,13 @@ async function makeVoice(ai, text) {
       } catch (err) {
         lastErr = err;
         console.warn(`${route.model} ses hatası (deneme ${attempt}):`, String(err.message).slice(0, 160));
-        if (isBusy(err) && attempt < 3) { await sleep(Number(process.env.TTS_WAIT || 15000) * attempt); continue; } // ücretsiz kota: bekle
+        if (isDaily(err)) { quotaHit = true; break; }           // günlük hak bitti → sıradaki modele geç
+        if (isBusy(err) && attempt < 3) { await sleep(Number(process.env.TTS_WAIT || 15000) * attempt); continue; } // dakikalık sınır: bekle
         break; // başka hata → sıradaki yolu dene
       }
     }
   }
+  if (quotaHit) throw new Error('tts_quota');                    // uygulama bunu "bugünkü hak doldu" diye gösterir
   throw lastErr;
 }
 
@@ -253,17 +261,68 @@ function toWav(buf, mime = '') {
   return { wav: Buffer.concat([h, buf]), seconds: buf.length / (rate * 2) };
 }
 
-// 4) Tek sahne: resim + yavaş yakınlaşma/kayma + ses → mp4
-async function makeClip(dir, i, seconds) {
-  const D = Math.max(3, seconds + 0.8);           // sahne sonunda kısa sessizlik
+// Sahneleri ~maxLen karakterlik parçalarda topla (daha az seslendirme isteği)
+function groupScenes(scenes, maxLen) {
+  const out = [];
+  let cur = { idx: [], len: 0 };
+  scenes.forEach((s, i) => {
+    if (cur.idx.length && cur.len + s.length > maxLen) { out.push(cur); cur = { idx: [], len: 0 }; }
+    cur.idx.push(i);
+    cur.len += s.length;
+  });
+  if (cur.idx.length) out.push(cur);
+  return out;
+}
+
+// Parçanın sesinde sahne geçiş noktalarını bul: metin uzunluğuna göre tahmin et, en yakın sessizliğe kaydır
+async function sceneCuts(file, total, lens) {
+  const sum = lens.reduce((a, b) => a + b, 0);
+  const silences = await detectSilences(file);
+  const cuts = [0];
+  let acc = 0;
+  for (let k = 0; k < lens.length - 1; k++) {
+    acc += lens[k];
+    let t = total * acc / sum;
+    let best = null;
+    for (const s of silences) {
+      const mid = (s.start + s.end) / 2;
+      if (Math.abs(mid - t) < 2.5 && (!best || Math.abs(mid - t) < Math.abs(best - t))) best = mid;
+    }
+    if (best !== null) t = best;
+    cuts.push(Math.max(cuts[cuts.length - 1] + 1, t));
+  }
+  cuts.push(total);
+  return cuts;
+}
+
+function detectSilences(file) {
+  return new Promise(resolve => {
+    const p = spawn(ffmpegPath, ['-hide_banner', '-i', file, '-af', 'silencedetect=n=-35dB:d=0.25', '-f', 'null', '-']);
+    let log = '';
+    p.stderr.on('data', d => { log += d; });
+    p.on('error', () => resolve([]));
+    p.on('close', () => {
+      const out = [];
+      const re = /silence_start: ([\d.]+)[\s\S]*?silence_end: ([\d.]+)/g;
+      let m;
+      while ((m = re.exec(log))) out.push({ start: +m[1], end: +m[2] });
+      resolve(out);
+    });
+  });
+}
+
+// 4) Tek sahne: resim + yavaş yakınlaşma/kayma + sesin ilgili kısmı → mp4
+async function makeClip(dir, i, part) {
+  const D = Math.max(3, part.dur + 0.6);          // sahne sonunda kısa sessizlik
   const frames = Math.ceil(D * FPS);
   const x = i % 2 === 0 ? 'iw/2-(iw/zoom/2)' : `(iw-iw/zoom)*on/${frames}`; // sırayla: merkeze yakınlaş / sağa kay
   const vf = `[0:v]scale=2560:2560,crop=2560:1440,` +
     `zoompan=z='min(zoom+0.0007,1.18)':x='${x}':y='ih/2-(ih/zoom/2)':d=${frames}:s=1280x720:fps=${FPS},` +
     `fade=t=in:st=0:d=0.6,fade=t=out:st=${(D - 0.6).toFixed(2)}:d=0.6,format=yuv420p[v];` +
-    `[1:a]aresample=44100,apad,afade=t=in:st=0:d=0.15[a]`;
-  await runFfmpeg(['-y', '-i', `img${i}.jpg`, '-i', `voice${i}.wav`, '-filter_complex', vf,
-    '-map', '[v]', '-map', '[a]', '-t', D.toFixed(2), '-r', String(FPS),
+    `[1:a]aresample=44100,apad,afade=t=in:st=0:d=0.1[a]`;
+  await runFfmpeg(['-y', '-i', `img${i}.jpg`,
+    '-ss', part.start.toFixed(3), '-t', part.dur.toFixed(3), '-i', part.file,
+    '-filter_complex', vf, '-map', '[v]', '-map', '[a]', '-t', D.toFixed(2), '-r', String(FPS),
     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23',
     '-c:a', 'aac', '-b:a', '128k', '-ac', '2', `clip${i}.mp4`], dir);
 }
