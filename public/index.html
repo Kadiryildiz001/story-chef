@@ -469,6 +469,7 @@ body{transition:background 0.8s ease;}
 <script src="config.js"></script>
 <script src="vendor/capacitor.js"></script>
 <script src="vendor/text-to-speech.js"></script>
+<script src="vendor/app.js"></script>
 <script src="native-tts.js"></script>
 </head>
 <body>
@@ -2804,6 +2805,27 @@ showScreen = function(id){
   const r = document.getElementById('reportBtn'); if(r) r.textContent = kt().repBtn;
   const pv = document.getElementById('privacyBtn'); if(pv) pv.textContent = kt().privacy;
 };
+
+// ─────────────────────────────────────────────
+// ANDROID GERİ TUŞU: önce açık pencereyi kapat, sonra bir önceki ekrana dön,
+// ana ekrandaysa uygulamadan çık
+// ─────────────────────────────────────────────
+if (IS_NATIVE && window.capacitorApp && window.capacitorApp.App) {
+  window.capacitorApp.App.addListener('backButton', () => {
+    const isOpen = id => { const el = document.getElementById(id); return el && el.classList.contains('show'); };
+    const active = (document.querySelector('.screen.active') || {}).id;
+    if (isOpen('pgOverlay')) return pgClose();
+    if (isOpen('voiceOverlay')) return closeVoiceHelp();
+    if (isOpen('premiumOverlay')) return closePremium();
+    if (typeof cin !== 'undefined' && cin) return closeCinema();
+    if (active === 'screen-story') return leaveStory();
+    if (active === 'screen-reader') { stopTTS(); return showScreen('screen-library'); }
+    if (active === 'screen-library') { stopTTS(); return showScreen('screen-home'); }
+    if (active === 'screen-lang' && lsGet('sc_lang')) return showScreen('screen-home');
+    if (active === 'screen-cooking' || active === 'screen-ad') return; // pişerken bekle
+    window.capacitorApp.App.exitApp();
+  });
+}
 
 function leaveStory(){
   stopTTS();
