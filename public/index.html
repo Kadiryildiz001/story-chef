@@ -465,6 +465,11 @@ body{transition:background 0.8s ease;}
 .report-link{align-self:center;background:none;border:none;color:rgba(255,255,255,.85);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;text-decoration:underline;padding:6px 10px;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.5);}
 .privacy-link{display:block;margin:14px auto 4px;background:none;border:none;color:#7B6B6B;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;}
 </style>
+<!-- Mobil uygulama (Capacitor) dosyaları: tarayıcıda zararsızdır -->
+<script src="config.js"></script>
+<script src="vendor/capacitor.js"></script>
+<script src="vendor/text-to-speech.js"></script>
+<script src="native-tts.js"></script>
 </head>
 <body>
 <div class="bubbles" id="bubs"></div>
@@ -708,6 +713,11 @@ body{transition:background 0.8s ease;}
 </div>
 
 <script>
+// Mobil uygulamada mıyız? Öyleyse istekler internetteki sunucuya (Render) gider.
+const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const API_BASE = IS_NATIVE ? String(window.STORY_CHEF_API || '').replace(/\/+$/, '') : '';
+// Ücretsiz sunucu uyuyorsa uygulama açılır açılmaz uyandır (ilk hikâye daha hızlı gelsin)
+if (IS_NATIVE && API_BASE) fetch(API_BASE + '/privacy.html', { cache: 'no-store' }).catch(() => {});
 
 // ─── AI IMAGES (base64 embedded, offline) ───
 const IMGS = {
@@ -1514,7 +1524,7 @@ function fillHero(text, name){
 }
 // Sunucudan yapay zekâ hikâyesi iste
 async function fetchAIStory(){
-  const res = await fetch('/api/story', {
+  const res = await fetch(API_BASE + '/api/story', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({
@@ -2585,7 +2595,7 @@ async function makeVideo(){
   box.scrollIntoView({behavior: 'smooth', block: 'nearest'});
 
   try{
-    const res = await fetch('/api/video', {
+    const res = await fetch(API_BASE + '/api/video', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
@@ -2607,7 +2617,7 @@ async function pollVideo(){
   if(!videoJob) return;
   const t = VIDEO_TXT[lang] || VIDEO_TXT.en;
   try{
-    const res = await fetch('/api/video/' + videoJob.id);
+    const res = await fetch(API_BASE + '/api/video/' + videoJob.id);
     const job = await res.json().catch(() => ({ error: 'HTTP ' + res.status }));
     if(!res.ok) throw new Error(job.error || 'HTTP ' + res.status);
     const bar = document.getElementById('vidBar'), step = document.getElementById('vidStep');
@@ -2621,10 +2631,11 @@ async function pollVideo(){
 
 function videoDone(url){
   const t = VIDEO_TXT[lang] || VIDEO_TXT.en;
+  url = API_BASE + url;
   const name = ((activeStory && activeStory.title) || 'masal').replace(/[^\p{L}\p{N} ]/gu, '').trim().replace(/\s+/g, '-') + '.mp4';
   document.getElementById('videoBox').innerHTML =
     `<div class="vid-step">${t.done}</div><video controls playsinline src="${url}"></video>
-     <a class="vid-dl" href="${url}" download="${name}">${t.dl}</a>`;
+     <a class="vid-dl" href="${url}" ${IS_NATIVE ? 'target="_blank"' : `download="${name}"`}>${t.dl}</a>`; // mobilde telefonun tarayıcısında açılıp indirilir
   videoJob = null;
   document.getElementById('vidBtn').disabled = false;
 }
@@ -2733,7 +2744,7 @@ async function sendReport(){
   const btn = document.getElementById('repSend');
   btn.disabled = true;
   try{
-    const res = await fetch('/api/report', {
+    const res = await fetch(API_BASE + '/api/report', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
         lang, reason: KIDS_TXT.en.reasons[reasonIdx],
@@ -2753,7 +2764,7 @@ async function sendReport(){
 }
 
 // Gizlilik politikası (ebeveyn kapısının arkasında)
-function openPrivacy(){ parentGate(() => window.open('privacy.html', '_blank')); }
+function openPrivacy(){ parentGate(() => window.open(IS_NATIVE ? API_BASE + '/privacy.html' : 'privacy.html', '_blank')); }
 
 // İsimsiz metin: çocuğun adı yerine "Kahraman" ile yeniden doldur
 function anonymousStoryText(){

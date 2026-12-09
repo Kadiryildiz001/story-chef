@@ -1,0 +1,8 @@
+{
+  "appId": "com.emrebastimur.storychef",
+  "appName": "Story Chef",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https"
+  }
+}
